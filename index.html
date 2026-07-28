@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vishal — build log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy: #0E2A3D;
+    --ink: #071A26;
+    --cyan: #4FD1D9;
+    --cyan-dim: rgba(79,209,217,0.14);
+    --amber: #F2A93B;
+    --paper: #EAF2F5;
+    --slate: #7C97A3;
+    --card: #102F44;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--navy);
+    color:var(--paper);
+    font-family:var(--sans);
+    line-height:1.6;
+    background-image:
+      linear-gradient(var(--cyan-dim) 1px, transparent 1px),
+      linear-gradient(90deg, var(--cyan-dim) 1px, transparent 1px);
+    background-size: 40px 40px;
+    background-attachment:fixed;
+  }
+  a{color:var(--cyan);}
+  ::selection{background:var(--amber); color:var(--ink);}
+
+  .wrap{max-width:920px; margin:0 auto; padding:0 24px;}
+
+  /* ---- Prompt/eyebrow labels ---- */
+  .prompt{
+    font-family:var(--mono);
+    color:var(--cyan);
+    font-size:0.85rem;
+    letter-spacing:0.02em;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:18px;
+  }
+  .prompt::before{content:"$"; color:var(--amber); font-weight:700;}
+  .prompt .cursor{
+    display:inline-block; width:8px; height:16px; background:var(--amber);
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink{ 50%{opacity:0;} }
+
+  /* ---- Header / nav ---- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(7,26,38,0.86);
+    backdrop-filter: blur(6px);
+    border-bottom:1px solid rgba(79,209,217,0.25);
+  }
+  header .wrap{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:16px 24px;
+  }
+  .brand{font-family:var(--mono); font-weight:700; letter-spacing:0.02em; font-size:1rem;}
+  .brand span{color:var(--amber);}
+  nav{display:flex; gap:22px; font-family:var(--mono); font-size:0.85rem;}
+  nav a{color:var(--slate); text-decoration:none;}
+  nav a:hover{color:var(--cyan);}
+
+  /* ---- Hero ---- */
+  .hero{padding:90px 0 70px;}
+  .hero h1{
+    font-family:var(--mono);
+    font-size:clamp(2rem, 5vw, 3.4rem);
+    line-height:1.15;
+    font-weight:700;
+    margin-bottom:22px;
+  }
+  .hero h1 .fn{color:var(--cyan);}
+  .hero h1 .amber{color:var(--amber);}
+  .hero p.lede{
+    font-size:1.1rem;
+    color:var(--slate);
+    max-width:600px;
+    margin-bottom:34px;
+  }
+  .hero-meta{
+    display:flex; flex-wrap:wrap; gap:12px;
+  }
+  .chip{
+    font-family:var(--mono); font-size:0.8rem;
+    border:1px solid rgba(79,209,217,0.35);
+    color:var(--cyan);
+    padding:6px 12px;
+    border-radius:3px;
+    background:rgba(79,209,217,0.06);
+  }
+
+  /* ---- section shell ---- */
+  section{padding:64px 0;}
+  section h2.cmd{
+    font-family:var(--mono);
+    color:var(--paper);
+    font-size:1.05rem;
+    margin-bottom:6px;
+  }
+  section h2.cmd .path{color:var(--cyan);}
+  section .section-sub{color:var(--slate); font-size:0.92rem; margin-bottom:34px; font-family:var(--mono);}
+  .rule{height:1px; background:linear-gradient(90deg, rgba(79,209,217,0.5), transparent); margin:0 0 34px;}
+
+  /* ---- about ---- */
+  .about-grid{display:grid; grid-template-columns: 1.4fr 1fr; gap:40px;}
+  @media(max-width:760px){.about-grid{grid-template-columns:1fr;}}
+  .about-grid p{margin-bottom:14px; color:var(--paper);}
+  .stat-block{
+    border-left:2px solid var(--amber);
+    padding-left:16px;
+  }
+  .stat-block div{margin-bottom:16px;}
+  .stat-block .num{font-family:var(--mono); color:var(--amber); font-size:1.4rem; font-weight:700; display:block;}
+  .stat-block .label{color:var(--slate); font-size:0.85rem;}
+
+  /* ---- skills as dependency list ---- */
+  .deps{
+    background:var(--ink);
+    border:1px solid rgba(79,209,217,0.25);
+    border-radius:6px;
+    padding:26px 28px;
+    font-family:var(--mono);
+    font-size:0.92rem;
+    overflow-x:auto;
+  }
+  .deps .file-tab{color:var(--slate); font-size:0.78rem; margin-bottom:16px; letter-spacing:0.03em;}
+  .deps .line{display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed rgba(124,151,163,0.25);}
+  .deps .line:last-child{border-bottom:none;}
+  .deps .key{color:var(--paper);}
+  .deps .ver{color:var(--cyan);}
+  .deps-groups{display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:20px;}
+  @media(max-width:600px){.deps-groups{grid-template-columns:1fr;}}
+
+  /* ---- projects as commit log ---- */
+  .commit{
+    display:grid;
+    grid-template-columns: 90px 1fr;
+    gap:20px;
+    padding:26px 0;
+    border-bottom:1px solid rgba(79,209,217,0.15);
+  }
+  .commit:first-child{padding-top:0;}
+  .commit .hash{
+    font-family:var(--mono); color:var(--amber); font-size:0.85rem; padding-top:3px;
+  }
+  .commit .msg{font-family:var(--mono); font-weight:600; font-size:1.05rem; margin-bottom:8px; color:var(--paper);}
+  .commit .desc{color:var(--slate); font-size:0.95rem; margin-bottom:12px;}
+  .commit .tags{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;}
+  .commit .tags span{
+    font-family:var(--mono); font-size:0.72rem;
+    background:rgba(79,209,217,0.08);
+    border:1px solid rgba(79,209,217,0.25);
+    color:var(--cyan);
+    padding:3px 8px; border-radius:3px;
+  }
+  .commit .diffstat{font-family:var(--mono); font-size:0.8rem; color:var(--slate);}
+  .commit .diffstat .plus{color:#7FDA8C;}
+  .commit .diffstat .minus{color:#E27878;}
+
+  /* ---- writeup/paper ---- */
+  .paper-card{
+    background:var(--card);
+    border:1px solid rgba(242,169,59,0.3);
+    border-radius:6px;
+    padding:28px;
+  }
+  .paper-card .paper-tag{font-family:var(--mono); color:var(--amber); font-size:0.78rem; margin-bottom:10px;}
+  .paper-card h3{font-family:var(--mono); font-size:1.1rem; margin-bottom:10px;}
+  .paper-card p{color:var(--slate); font-size:0.95rem;}
+
+  /* ---- contact ---- */
+  .contact-box{
+    background:var(--ink);
+    border:1px solid rgba(79,209,217,0.25);
+    border-radius:6px;
+    padding:34px;
+    text-align:left;
+  }
+  .contact-list{display:grid; gap:12px; font-family:var(--mono); font-size:0.95rem; margin-top:18px;}
+  .contact-list a{color:var(--paper); text-decoration:none; border-bottom:1px dashed rgba(79,209,217,0.4);}
+  .contact-list a:hover{color:var(--cyan);}
+  .contact-list .k{color:var(--slate); display:inline-block; width:90px;}
+
+  footer{
+    padding:36px 0 60px;
+    text-align:center;
+    color:var(--slate);
+    font-family:var(--mono);
+    font-size:0.78rem;
+  }
+
+  ::-webkit-scrollbar{width:10px;}
+  ::-webkit-scrollbar-track{background:var(--ink);}
+  ::-webkit-scrollbar-thumb{background:rgba(79,209,217,0.3); border-radius:5px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand">portfolio</div>
+    <nav>
+      <a href="#about">about</a>
+      <a href="#skills">skills</a>
+      <a href="#projects">projects</a>
+      <a href="#paper">paper</a>
+      <a href="#contact">contact</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="hero" id="top">
+    <div class="prompt">whoami<span class="cursor"></span></div>
+    <h1>Vishal — <span class="fn">Computer Engineer</span>,<br>builds until it <span class="amber">works</span>.</h1>
+    <p class="lede">Fresh B.E. Computer Engineering graduate who ships end-to-end: ML models, automation
+      pipelines, and full-stack tools — then debugs them at 1am until they actually run in production.</p>
+    <div class="hero-meta">
+      <span class="chip">Python / Flask</span>
+      <span class="chip">ML · scikit-learn</span>
+      <span class="chip">Node.js / MongoDB</span>
+      <span class="chip">Docker</span>
+      <span class="chip">FFmpeg</span>
+      <span class="chip">GenAI / RAG (learning)</span>
+    </div>
+  </section>
+
+  <section id="about">
+    <h2 class="cmd"><span class="path">~/</span>cat about.md</h2>
+    <div class="rule"></div>
+    <div class="about-grid">
+      <div>
+        <p>I graduated in 2026 with a B.E. in Computer Engineering from Sinhgad Academy of Engineering, Pune,
+          after an earlier Diploma in Computer Science. Since then I've been building — and finishing —
+          projects across ML, video automation, and business-facing tooling, rather than leaving them half-shipped.</p>
+        <p>Alongside job hunting, I run digital operations for Kanushree Exports (incense sticks, dhoop
+          and pooja products, exported from Nashik) — building their product catalog, outreach, and
+          webmail systems from scratch — and produce football stats content on my YouTube channel, StatBall.</p>
+        <p>I like problems with a debugging trail: the kind where you fix one error and three more show up,
+          and you fix those too.</p>
+      </div>
+      <div class="stat-block">
+        <div><span class="num">2026</span><span class="label">B.E. Computer Engineering, Sinhgad Academy of Engineering, Pune</span></div>
+        <div><span class="num">1</span><span class="label">Published paper track — IJIRT 2026</span></div>
+        <div><span class="num">5,200</span><span class="label">data points behind my ML paper (200 real + 5,000 synthetic)</span></div>
+        <div><span class="num">2</span><span class="label">active ventures run in parallel — Kanushree Exports, StatBall</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <h2 class="cmd"><span class="path">~/</span>cat requirements.txt</h2>
+    <p class="section-sub">// the stack I actually reach for</p>
+    <div class="deps">
+      <div class="file-tab">requirements.txt</div>
+      <div class="deps-groups">
+        <div>
+          <div class="line"><span class="key">python</span><span class="ver">daily driver</span></div>
+          <div class="line"><span class="key">flask</span><span class="ver">apps &amp; APIs</span></div>
+          <div class="line"><span class="key">scikit-learn</span><span class="ver">random forest, classical ML</span></div>
+          <div class="line"><span class="key">ffmpeg</span><span class="ver">video pipelines</span></div>
+          <div class="line"><span class="key">docker</span><span class="ver">packaging &amp; deploy</span></div>
+        </div>
+        <div>
+          <div class="line"><span class="key">node.js</span><span class="ver">full-stack JS</span></div>
+          <div class="line"><span class="key">mongodb</span><span class="ver">data layer</span></div>
+          <div class="line"><span class="key">youtube-api</span><span class="ver">automated uploads</span></div>
+          <div class="line"><span class="key">genai / rag</span><span class="ver">currently building</span></div>
+          <div class="line"><span class="key">reportlab</span><span class="ver">document generation</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <h2 class="cmd"><span class="path">~/</span>git log --oneline --stat</h2>
+    <p class="section-sub">// projects, in the order I'd walk you through them</p>
+    <div class="rule"></div>
+
+    <div class="commit">
+      <div class="hash">a3f9c1e</div>
+      <div>
+        <div class="msg">ClipMaster Pro — automated highlight &amp; Shorts pipeline</div>
+        <div class="desc">Python/Flask tool built for my own YouTube channel: detects highlights with AI,
+          processes video with FFmpeg, burns captions, generates thumbnails, crops Shorts, and uploads
+          straight to YouTube via the API. Includes real Windows-environment debugging — binary sourcing,
+          PATH config, stderr redirection.</div>
+        <div class="tags"><span>Python</span><span>Flask</span><span>FFmpeg</span><span>YouTube API</span><span>Automation</span></div>
+        <div class="diffstat"><span class="plus">+ end-to-end pipeline</span> &nbsp;|&nbsp; <span class="minus">- manual editing</span></div>
+      </div>
+    </div>
+
+    <div class="commit">
+      <div class="hash">7b21d4a</div>
+      <div>
+        <div class="msg">Career Path Recommendation System</div>
+        <div class="desc">ML-based recommender that maps a user's profile to suggested career paths — the
+          groundwork project that led into my IJIRT paper's modeling approach.</div>
+        <div class="tags"><span>scikit-learn</span><span>Random Forest</span><span>Data Modeling</span></div>
+        <div class="diffstat"><span class="plus">+ recommendation logic</span> &nbsp;|&nbsp; <span class="minus">- guesswork</span></div>
+      </div>
+    </div>
+
+    <div class="commit">
+      <div class="hash">e58f0b2</div>
+      <div>
+        <div class="msg">StatBall — YouTube channel, built from zero</div>
+        <div class="desc">Global English-language football stats and match recaps. Set up the niche,
+          branding (profile, watermark, banner), monetization, and AdSense — then automated the editing
+          pipeline with ClipMaster Pro.</div>
+        <div class="tags"><span>Content</span><span>Branding</span><span>Monetization</span></div>
+        <div class="diffstat"><span class="plus">+ channel + pipeline</span> &nbsp;|&nbsp; <span class="minus">- manual uploads</span></div>
+      </div>
+    </div>
+
+    <div class="commit">
+      <div class="hash">c04a77f</div>
+      <div>
+        <div class="msg">Kanushree Exports — digital operations</div>
+        <div class="desc">Designed a 15-page full-bleed A4 product catalog for an incense &amp; pooja products
+          exporter, then set up HTML email templates, WhatsApp Business API outreach, and a company
+          webmail system.</div>
+        <div class="tags"><span>Design</span><span>Business Ops</span><span>Email/WhatsApp API</span></div>
+        <div class="diffstat"><span class="plus">+ professional catalog + outreach</span> &nbsp;|&nbsp; <span class="minus">- ad-hoc WhatsApp images</span></div>
+      </div>
+    </div>
+
+  </section>
+
+  <section id="paper">
+    <h2 class="cmd"><span class="path">~/</span>cat research/ijirt_2026.md</h2>
+    <div class="rule"></div>
+    <div class="paper-card">
+      <div class="paper-tag">IJIRT · 2026</div>
+      <h3>Random Forest–based prediction on a mixed real/synthetic dataset</h3>
+      <p>Built and defended a model trained on 200 real data points augmented with 5,000 synthetic points,
+        choosing Random Forest for its robustness on this mixed distribution. Prepared and defended the
+        approach — including the dataset composition and model choice — at the paper viva.</p>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2 class="cmd"><span class="path">~/</span>cat contact.txt</h2>
+    <div class="rule"></div>
+    <div class="contact-box">
+      <p style="color:var(--slate); font-size:0.95rem;">Open to fresher roles in software development, data
+        science, and GenAI/ML — ₹6–8 LPA range. Let's talk.</p>
+      <div class="contact-list">
+        <div><span class="k">email</span><a href="mailto:your.email@example.com">vishalanilbagal0962@gmail.com</a></div>
+        <div><span class="k">phone</span><a href="tel:+91XXXXXXXXXX">+91-9657934877</a></div>
+        <div><span class="k">github</span><a href="#">github.com/VAB962</a></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  build_log.exe — last commit: {{ today }} — compiled with care
+</footer>
+
+<script>
+  document.querySelector('footer').innerHTML = document.querySelector('footer').innerHTML.replace(
+    '{{ today }}',
+    new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' })
+  );
+</script>
+
+</body>
+</html>
